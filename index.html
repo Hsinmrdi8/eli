@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قهر نکن دوست دارم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
+      background: linear-gradient(180deg, #fff5f7 0%, #ffe9ef 50%, #fff8fa 100%);
+      color: #4a2330;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px 64px;
+    }
+
+    .hero {
+      max-width: 520px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 18px 45px rgba(214, 72, 114, 0.14);
+      border: 1px solid rgba(255, 182, 203, 0.5);
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .hero img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 16px;
+      object-fit: cover;
+    }
+
+    .scroll-hint {
+      margin-top: 14px;
+      font-size: 0.95rem;
+      color: #b84a6b;
+      opacity: 0.85;
+      animation: bounce 1.8s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(5px); }
+    }
+
+    .lines-container {
+      max-width: 520px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .line {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(255, 182, 203, 0.45);
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #8c2648;
+      box-shadow: 0 4px 12px rgba(214, 72, 114, 0.06);
+    }
+
+    .line-num {
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: #c97b93;
+      min-width: 42px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <main class="hero">
+    <img src="cat.jpg" alt="گربه‌های ناز با گل" />
+    <p class="scroll-hint">اسکرول کن پایین ↓</p>
+  </main>
+
+  <section class="lines-container" id="lines" aria-label="هزار خط پیام"></section>
+
+  <script>
+    const container = document.getElementById("lines");
+    const fragment = document.createDocumentFragment();
+
+    for (let i = 1; i <= 1000; i++) {
+      const div = document.createElement("div");
+      div.className = "line";
+
+      const text = document.createElement("span");
+      text.textContent = "قهر نکن دوست دارم ❤️";
+
+      const num = document.createElement("span");
+      num.className = "line-num";
+      num.textContent = i.toLocaleString("fa-IR");
+
+      div.appendChild(text);
+      div.appendChild(num);
+      fragment.appendChild(div);
+    }
+
+    container.appendChild(fragment);
+  </script>
+</body>
+</html>
