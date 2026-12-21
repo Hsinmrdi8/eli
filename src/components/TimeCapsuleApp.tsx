@@ -7,15 +7,18 @@ import {
   decryptVoiceNote,
   normalizePassphrase,
 } from "@/lib/crypto";
+import { DEFAULT_BRIDGE } from "@/lib/defaults";
 import type { CapsuleContent, DecryptedPhotos } from "@/lib/types";
 import { EnvelopeSeal } from "./EnvelopeSeal";
 import { KeepsakesDeck } from "./KeepsakesDeck";
 import { LetterSection } from "./LetterSection";
 import { LiveCounters } from "./LiveCounters";
+import { UnboxingJourney } from "./UnboxingJourney";
 import { UnlockGate } from "./UnlockGate";
 import { VoicePlayer } from "./VoicePlayer";
 
 const STORAGE_KEY = "he_gift_22122002_key";
+const UNBOXING_DONE_KEY = "he_gift_22122002_unboxed";
 
 const EMPTY_PHOTOS: DecryptedPhotos = {
   hero: null,
@@ -23,7 +26,7 @@ const EMPTY_PHOTOS: DecryptedPhotos = {
   mini2: null,
 };
 
-type Stage = "checking" | "locked" | "sealed" | "open";
+type Stage = "checking" | "locked" | "journey" | "sealed" | "open";
 
 function revokeMediaUrls(voiceUrl: string | null, photos: DecryptedPhotos) {
   if (voiceUrl) URL.revokeObjectURL(voiceUrl);
@@ -61,10 +64,13 @@ export function TimeCapsuleApp() {
           return;
         }
 
+        const hasUnboxed = Boolean(
+          window.localStorage.getItem(UNBOXING_DONE_KEY)
+        );
         setContent(decryptedContent);
         setVoiceUrl(decryptedVoice);
         setPhotos(decryptedPhotos);
-        setStage("sealed");
+        setStage(hasUnboxed ? "sealed" : "journey");
       } catch {
         window.localStorage.removeItem(STORAGE_KEY);
         if (!cancelled) setStage("locked");
@@ -95,14 +101,23 @@ export function TimeCapsuleApp() {
         ]);
 
       window.localStorage.setItem(STORAGE_KEY, normalized);
+      const hasUnboxed = Boolean(
+        window.localStorage.getItem(UNBOXING_DONE_KEY)
+      );
+
       setContent(decryptedContent);
       setVoiceUrl(decryptedVoice);
       setPhotos(decryptedPhotos);
-      setStage("sealed");
+      setStage(hasUnboxed ? "sealed" : "journey");
       return true;
     } catch {
       return false;
     }
+  }
+
+  function handleJourneyComplete() {
+    window.localStorage.setItem(UNBOXING_DONE_KEY, "1");
+    setStage("open");
   }
 
   function handleLock() {
@@ -112,6 +127,11 @@ export function TimeCapsuleApp() {
     setPhotos(EMPTY_PHOTOS);
     setContent(null);
     setStage("locked");
+  }
+
+  function handleReplayJourney() {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setStage("journey");
   }
 
   if (stage === "checking") {
@@ -131,11 +151,23 @@ export function TimeCapsuleApp() {
     return <UnlockGate onUnlock={handleUnlock} />;
   }
 
+  if (stage === "journey") {
+    return (
+      <UnboxingJourney
+        steps={content?.journeySteps}
+        onComplete={handleJourneyComplete}
+      />
+    );
+  }
+
   if (stage === "sealed") {
     return <EnvelopeSeal onOpen={() => setStage("open")} />;
   }
 
   if (!content) return null;
+
+  const bridge = content.bridge ?? DEFAULT_BRIDGE;
+  const bridgeParagraphs = bridge.note.split("\n\n").filter(Boolean);
 
   return (
     <main className="max-w-[460px] mx-auto px-5 py-10 space-y-9 animate-calm-unfold">
@@ -160,15 +192,45 @@ export function TimeCapsuleApp() {
 
       <KeepsakesDeck keepsakes={content.keepsakes} />
 
-      <div className="pt-2 space-y-8">
+      {/* Final Reveal Bridge */}
+      <section className="pt-2 space-y-8">
         <div className="w-12 h-px bg-[#FAF3E6]/25 mx-auto" />
 
-        <a
-          href={content.homeAppUrl}
-          className="block w-full text-center rounded-sm bg-[#FAF3E6] hover:bg-[#FFFBF2] active:scale-[0.99] text-[#7A1420] text-sm font-medium py-3.5 shadow-[0_14px_30px_-10px_rgba(20,2,4,0.6)] ring-1 ring-inset ring-[#7A1420]/25 transition-all duration-200"
-        >
-          بیا بریم تو خونه‌مون
-        </a>
+        <div className="relative bg-[#FFFBF2] cream-paper-grain rounded-xs px-6 py-7 shadow-[0_22px_50px_-14px_rgba(25,2,5,0.65)]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-2.5 border border-[#7A1420]/20"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-3.5 border border-[#7A1420]/10"
+          />
+
+          <div className="relative z-10 space-y-4">
+            <span className="inline-block text-[11px] font-medium text-[#7A1420] bg-[#7A1420]/8 border border-[#7A1420]/18 rounded-xs px-2.5 py-0.5">
+              {bridge.eyebrow}
+            </span>
+
+            <h2 className="font-[family-name:var(--font-amiri)] text-xl font-bold text-[#7A1420] leading-8">
+              {bridge.title}
+            </h2>
+
+            <div className="space-y-3.5 text-[15px] text-[#351D1B] font-normal leading-8">
+              {bridgeParagraphs.map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
+            </div>
+
+            <div className="pt-2">
+              <a
+                href={content.homeAppUrl}
+                className="block w-full text-center rounded-sm bg-[#7A1420] hover:bg-[#640D18] active:scale-[0.99] text-[#FAF3E6] text-xs font-medium tracking-wide py-3.5 shadow-[0_8px_18px_-6px_rgba(74,6,12,0.5)] transition-all duration-200"
+              >
+                {bridge.buttonLabel}
+              </a>
+            </div>
+          </div>
+        </div>
 
         <footer className="pt-2 pb-4 flex flex-col items-center gap-3 text-center">
           <span
@@ -177,15 +239,25 @@ export function TimeCapsuleApp() {
           >
             h·e
           </span>
-          <button
-            type="button"
-            onClick={handleLock}
-            className="text-[11px] text-[#F7EBD9]/55 hover:text-[#F7EBD9]/85 transition-colors cursor-pointer"
-          >
-            قفل کردن صفحه
-          </button>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={handleReplayJourney}
+              className="text-[11px] text-[#F7EBD9]/55 hover:text-[#F7EBD9]/85 transition-colors cursor-pointer"
+            >
+              مرور دوباره‌ی مسیر امشب
+            </button>
+            <span className="text-[#F7EBD9]/25 text-[10px]">•</span>
+            <button
+              type="button"
+              onClick={handleLock}
+              className="text-[11px] text-[#F7EBD9]/55 hover:text-[#F7EBD9]/85 transition-colors cursor-pointer"
+            >
+              قفل کردن صفحه
+            </button>
+          </div>
         </footer>
-      </div>
+      </section>
     </main>
   );
 }

@@ -4,6 +4,21 @@ export interface Keepsake {
   text: string;
 }
 
+export interface JourneyStep {
+  badge: string;
+  title: string;
+  body: string;
+  buttonLabel?: string;
+  isEnvelopeTrigger?: boolean;
+}
+
+export interface BridgeContent {
+  eyebrow: string;
+  title: string;
+  note: string;
+  buttonLabel: string;
+}
+
 export interface CapsuleContent {
   partnerName: string;
   toName?: string;
@@ -18,6 +33,8 @@ export interface CapsuleContent {
   letterSignature: string;
   homeAppUrl: string;
   keepsakes: Keepsake[];
+  journeySteps?: JourneyStep[];
+  bridge?: BridgeContent;
 }
 
 export type PhotoSlot = "hero" | "mini1" | "mini2";

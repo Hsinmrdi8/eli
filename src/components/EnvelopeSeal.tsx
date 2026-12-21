@@ -5,9 +5,10 @@ import { WaxSeal } from "./WaxSeal";
 
 interface EnvelopeSealProps {
   onOpen: () => void;
+  embedded?: boolean;
 }
 
-export function EnvelopeSeal({ onOpen }: EnvelopeSealProps) {
+export function EnvelopeSeal({ onOpen, embedded = false }: EnvelopeSealProps) {
   const [phase, setPhase] = useState<"idle" | "opening" | "fading">("idle");
 
   function handleOpen() {
@@ -24,30 +25,38 @@ export function EnvelopeSeal({ onOpen }: EnvelopeSealProps) {
   const isOpening = phase !== "idle";
 
   return (
-    <div className="min-h-dvh flex flex-col items-center justify-center px-5 py-10 gap-8">
-      {/* Delicate cream script floating above envelope */}
-      <div
-        className={`text-center space-y-1 transition-opacity duration-500 ${
-          phase === "fading" ? "opacity-0" : "opacity-100"
-        }`}
-      >
-        <p
-          dir="ltr"
-          className="font-[family-name:var(--font-cormorant)] italic text-xs tracking-[0.26em] text-[#FAF3E6]/65 uppercase"
+    <div
+      className={
+        embedded
+          ? "flex flex-col items-center justify-center pt-4 pb-2 gap-5"
+          : "min-h-dvh flex flex-col items-center justify-center px-5 py-10 gap-8"
+      }
+    >
+      {/* Delicate cream script floating above envelope (standalone mode) */}
+      {!embedded && (
+        <div
+          className={`text-center space-y-1 transition-opacity duration-500 ${
+            phase === "fading" ? "opacity-0" : "opacity-100"
+          }`}
         >
-          A Love Letter • Dec 22
-        </p>
-        <p className="font-[family-name:var(--font-amiri)] text-xl text-[#FAF3E6]/95">
-          یک نامه برای تولد ۲۴ سالگیت
-        </p>
-      </div>
+          <p
+            dir="ltr"
+            className="font-[family-name:var(--font-cormorant)] italic text-xs tracking-[0.26em] text-[#FAF3E6]/65 uppercase"
+          >
+            A Love Letter • Dec 22
+          </p>
+          <p className="font-[family-name:var(--font-amiri)] text-xl text-[#FAF3E6]/95">
+            یک نامه برای تولد ۲۴ سالگیت
+          </p>
+        </div>
+      )}
 
       {/* Interactive 3D Folded Cream Envelope */}
       <button
         type="button"
         onClick={handleOpen}
         aria-label="روی مهر بزن تا پاکت باز شه"
-        className={`group relative w-full max-w-[360px] aspect-[1.45/1] cursor-pointer focus:outline-none transition-all duration-500 ${
+        className={`group relative w-full max-w-[350px] aspect-[1.45/1] cursor-pointer focus:outline-none transition-all duration-500 ${
           phase === "fading"
             ? "opacity-0 scale-95 -translate-y-3"
             : "-rotate-2 hover:rotate-0"
@@ -82,21 +91,18 @@ export function EnvelopeSeal({ onOpen }: EnvelopeSealProps) {
             className="absolute inset-0 w-full h-full pointer-events-none"
             preserveAspectRatio="none"
           >
-            {/* Left flap */}
             <polygon
               points="0,0 180,130 0,248"
               fill="#EFE6D7"
               stroke="#DDD0BC"
               strokeWidth="1"
             />
-            {/* Right flap */}
             <polygon
               points="360,0 180,130 360,248"
               fill="#F3EBDD"
               stroke="#DDD0BC"
               strokeWidth="1"
             />
-            {/* Bottom flap */}
             <polygon
               points="0,248 180,116 360,248"
               fill="#FAF3E6"
