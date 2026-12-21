@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   },
   basePath,
   assetPrefix: basePath,
+  devIndicators: false,
 };
 
 export default nextConfig;
