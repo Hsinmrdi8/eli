@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { WaxSeal } from "./WaxSeal";
 
-const UNLOCK_PROMPT = "رمز کوچیک بین خودمونه...";
+const UNLOCK_PROMPT = "تاریخ اولین باری که با هم رو در رو حرف زدیم";
 const INVALID_HINT = "دوباره امتحان کن، خودت بلدیش";
 
 interface UnlockGateProps {
